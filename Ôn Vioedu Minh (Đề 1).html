@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bài thi tiếng Anh vui A1–A2</title>
+<meta name="claude:search" content="Bài thi tiếng Anh trực tuyến A1–A2 cho trẻ em, gồm trắc nghiệm và điền từ trộn ngẫu nhiên, có hình emoji. Học sinh làm bài, được chấm điểm và xem đáp án. Giao diện nhiều màu sắc, vui nhộn.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d6f0ff;--card:#fff;--ink:#17325c;--soft:#eef7ff;--line:#a9cdec;--go:#ff7a2f;--ok:#168a4a;--no:#d13a55;--sun:#ffd23f;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f2038;--card:#182f4f;--ink:#eaf4ff;--soft:#213d63;--line:#3d6293;--ok:#5fd991;--no:#ff8a9c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f2038;--card:#182f4f;--ink:#eaf4ff;--soft:#213d63;--line:#3d6293;--ok:#5fd991;--no:#ff8a9c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.45 'Baloo 2',system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:22px;text-align:center}
+h1{font-size:2rem;line-height:1.2;margin:.2em 0}h2{font-size:1.35rem;margin:.4em 0}
+.pic{font-size:4.5rem;line-height:1.3;background:var(--soft);border-radius:20px;margin-bottom:8px}
+input{font:inherit;width:100%;padding:12px;border-radius:14px;border:3px solid var(--line);background:var(--soft);color:var(--ink);text-align:center}
+button{font:700 1.05rem 'Baloo 2',system-ui,sans-serif;padding:11px 18px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun)}
+.opts{display:grid;gap:10px;margin-top:12px}
+.sel{background:var(--sun);border-color:var(--go);color:#17325c}
+.main{background:var(--go);border-color:var(--go);color:#201000}
+.row{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+.dots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:14px}
+.dots button{width:38px;height:38px;padding:0;border-radius:50%;font-size:.9rem}
+.dots .done{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.dots .cur{border-color:var(--go);box-shadow:0 0 0 3px var(--go)}
+.top{display:flex;justify-content:space-between;font-weight:800;margin-bottom:8px}
+.rev{text-align:left;border-top:2px solid var(--line);padding:10px 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// Trắc nghiệm: [hình, câu hỏi, đáp án đúng, sai, sai]. Điền từ: [hình, câu hỏi, "đáp án|đáp án khác"]
+const BANK=[
+['🎂','When’s your birthday?','It’s in May.','I’m ten.','It’s a cake.'],
+['🍕','What do you want to eat?','I want some pizza.','I want some milk.','I like swimming.'],
+['🧃','What do you want to drink?','I want some orange juice.','I want a sandwich.','I’m at school.'],
+['🎈','Điền từ: When’s your ___? It’s in June.','birthday'],
+['🍔🥤','Điền từ: What do you ___ to eat?','want'],
+['🚴','What is he doing?','He is riding a bike.','He is flying a kite.','He is reading a book.'],
+['🎨','My hobby is ___ pictures.','painting','singing','cooking'],
+['⚽','Điền từ: I like playing f _ _ _ _ _ _ _. (viết cả từ)','football'],
+['🏊','Điền từ: In summer, I go s _ _ _ _ _ _ _. (viết cả từ)','swimming'],
+['🪁','Which activity is this?','flying a kite','playing chess','planting flowers'],
+['📚','Âm cuối của “books” đọc là gì?','/s/','/z/','/ɪz/'],
+['🐶🐶','Âm cuối của “dogs” đọc là gì?','/z/','/s/','/ɪz/'],
+['⌚','Âm cuối của “watches” đọc là gì?','/ɪz/','/s/','/z/'],
+['🔊','Từ nào có âm cuối khác với các từ còn lại?','pens','cats','cups'],
+['🌹','Từ nào có âm cuối là /ɪz/?','roses','trees','hats'],
+['➕➗','We count and do sums in ___ class.','Maths','Music','Art'],
+['🎵','We sing songs in ___ class.','Music','Science','PE'],
+['📅','What day comes after Monday?','Tuesday','Thursday','Sunday'],
+['🗓️','Điền từ: Thursday, ___, Saturday.','Friday'],
+['🔬🧪','Điền tên môn học: We do experiments in S _ _ _ _ _ _ class. (viết cả từ)','Science'],
+['🏖️','Were you at the beach last weekend?','Yes, I was.','Yes, I am.','Yes, I do.'],
+['🏞️','Where were you last summer?','I was in Da Lat.','I am in Da Lat.','I will go to Da Lat.'],
+['🦁','___ you at the zoo last weekend?','Were','Are','Was'],
+['🏠','Điền từ: No, I wasn’t. I ___ at home.','was'],
+['⛰️','Điền từ: Where ___ you last summer?','were'],
+['👧🎂','When ___ her birthday?','is','are','am'],
+['👦🎁','When’s Tom’s birthday?','His birthday is in July.','Her birthday is in July.','He is seven.'],
+['👩🍲','What ___ she want to eat?','does','do','is'],
+['🧒🧒🥛','What ___ they want to drink?','do','does','are'],
+['👦🥛','Điền dạng đúng của “want”: He ___ to drink milk.','wants'],
+['🥚🙅‍♀️','Chọn câu đúng.','She doesn’t want any eggs.','She don’t want any eggs.','She isn’t want any eggs.'],
+['🧩','Sắp xếp: want / you / do / what / eat / to ?','What do you want to eat?','What you do want to eat?','What do want you to eat?'],
+['🧃👦','Điền từ: ___ your brother want some juice? Yes, he does.','Does'],
+['👧👧🍽️','Điền dạng đúng của “to be”: My sister and I ___ hungry now.','are'],
+['🏫','She ___ at school yesterday.','was','were','is'],
+['🏯','They ___ in Hue last summer.','were','was','are'],
+['🌙🏠','Điền từ: ___ he at home last night? Yes, he was.','Was'],
+['🎉','Were your friends at the party?','Yes, they were.','Yes, they was.','Yes, they did.'],
+['🌳🚫','Điền dạng phủ định của “to be”: We ___ at the park last Sunday.','weren’t|were not'],
+['👧📚','Where was Lan yesterday?','She was at the library.','He was at the library.','She is at the library.'],
+['🎣👍','Does he like fishing?','Yes, he does.','Yes, he is.','Yes, he do.'],
+['🔍','Từ nào KHÔNG phải là một hoạt động?','Monday','cycling','drawing'],
+['📸','Điền từ: My dad likes taking p _ _ _ _ _. (viết cả từ)','photos'],
+['🎸👧','Đúng hay sai? “She is playing the guitar.”','Đúng','Sai'],
+['🗺️','Từ nào có âm cuối là /s/?','maps','bags','pens'],
+['🚌🚌','Âm cuối của “buses” đọc là gì?','/ɪz/','/s/','/z/'],
+['👂','Từ nào có âm cuối khác với các từ còn lại?','cakes','boxes','glasses'],
+['📆','What day comes before Sunday?','Saturday','Monday','Friday'],
+['🔤','Sắp xếp chữ cái thành tên môn học: S H I L G N E','English'],
+['😴🎈','Which days are the weekend?','Saturday and Sunday','Monday and Tuesday','Thursday and Friday']
+];
+const app=document.getElementById('app'),mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/[.!?]/g,'').trim();
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let qs,ans,i,name='',end,timer;
+function home(){
+app.innerHTML=`<div class="card"><div class="pic">🦉🎒✏️</div><h1>Bài thi tiếng Anh vui</h1><p>${BANK.length} câu hỏi, 10 phút. Chúc em làm bài thật tốt!</p><input id="n" aria-label="Họ tên và lớp" placeholder="Họ tên và lớp của em" value="${esc(name)}"><p id="e" role="alert"></p><button class="main" id="s">Bắt đầu làm bài</button></div>`;
+s.onclick=()=>{name=n.value.trim();if(!name){e.textContent='Em hãy nhập họ tên trước nhé.';return}start()};
+}
+function start(){
+qs=mix(BANK).map(q=>({pic:q[0],t:q[1],a:q[2],o:q.length>3?mix(q.slice(2)):null}));
+ans=qs.map(()=>'');i=0;end=Date.now()+10*60000;clearInterval(timer);timer=setInterval(tick,1000);show();
+}
+const left=()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tick(){const c=document.getElementById('clk');if(c)c.textContent='⏰ '+left();if(Date.now()>=end)finish()}
+function dots(){return ans.map((a,k)=>`<button data-k="${k}" class="${a.trim()?'done':''} ${k==i?'cur':''}">${k+1}</button>`).join('')}
+function show(){
+const q=qs[i];
+app.innerHTML=`<div class="top"><span>Câu ${i+1}/${qs.length}</span><span id="clk">⏰ ${left()}</span></div><div class="card"><div class="pic" aria-hidden="true">${q.pic}</div><h2>${q.t}</h2>${q.o?`<div class="opts">${q.o.map((o,k)=>`<button data-o="${k}" class="${ans[i]==o?'sel':''}">${o}</button>`).join('')}</div>`:`<input id="f" aria-label="Câu trả lời" placeholder="Viết câu trả lời" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(ans[i])}">`}<div class="row"><button id="p" ${i?'':'disabled style="opacity:.4"'}>Câu trước</button><button class="main" id="x">${i<qs.length-1?'Câu tiếp':'Nộp bài'}</button></div><p id="w" role="alert"></p></div><div class="dots">${dots()}</div>`;
+app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ans[i]=q.o[b.dataset.o];show()});
+app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{i=+b.dataset.k;show()});
+if(!q.o){f.oninput=()=>{ans[i]=f.value;app.querySelector(`[data-k="${i}"]`).classList.toggle('done',!!f.value.trim())};f.onkeydown=ev=>{if(ev.key=='Enter')x.click()}}
+p.onclick=()=>{i--;show()};
+let sure=false;
+x.onclick=()=>{if(i<qs.length-1){i++;show();return}const m=ans.filter(a=>!a.trim()).length;if(m&&!sure){sure=true;w.textContent=`Em còn ${m} câu chưa làm. Bấm “Nộp bài” lần nữa nếu muốn nộp.`;return}finish()};
+}
+function finish(){
+clearInterval(timer);
+const ok=qs.map((q,k)=>q.a.split('|').some(a=>norm(a)==norm(ans[k])));
+const n=ok.filter(Boolean).length,score=Math.round(n/qs.length*100)/10;
+app.innerHTML=`<div class="card"><div class="pic">${score>=8?'🏆🎉':score>=5?'🌟👍':'🌱💪'}</div><h1>${score}/10 điểm</h1><h2>${esc(name)}</h2><p>Em trả lời đúng ${n}/${qs.length} câu.</p>${qs.map((q,k)=>`<div class="rev">${ok[k]?'✅':'❌'} <b>Câu ${k+1}.</b> ${q.t}<br><span style="color:var(--${ok[k]?'ok':'no'})">Em trả lời: ${esc(ans[k]||'(bỏ trống)')}</span>${ok[k]?'':`<br>Đáp án: <b>${q.a.split('|')[0]}</b>`}</div>`).join('')}<button class="main" id="r">Làm lại bài thi</button></div>`;
+r.onclick=home;scrollTo(0,0);
+}
+home();
+</script>
+</body>
+</html>
